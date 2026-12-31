@@ -63,6 +63,37 @@ try{const t=Telegram.WebApp;t.ready();t.expand();t.setHeaderColor('#10233f')}cat
 let c=0,p=0,pages=[],busy=false,run=0,view='home',note='',img='',pinged=false,opened=false,isAdmin=false;
 const INIT=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||'';
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const PASS=21,TOTAL=30,srv={};
+// split a German exam question into a Tajik instruction and the German part
+function tg(s){
+ const q=(s.match(/„([^“"]*)[“"]/)||[])[1],note=(s.match(/\((.*?)\)/)||[])[1];
+ const R=[[/Gegenteil/,'Калимаи муқобилмаъноро ёбед'],[/Pluralform/,'Шакли ҷамъи калимаро ёбед'],[/Artikel/,'Артикли дуруст кадом аст?'],
+  [/^Ergänze/,'Ҷойи холиро пур кунед'],[/Welches Wort passt/,'Кадом калима мувофиқ аст?'],[/Welcher Satz bedeutet/,'Кадом ҷумла ин маъноро дорад?'],
+  [/Welcher Satz/,'Кадом ҷумла дуруст аст?'],[/Adjektiv/,'Кадом сифат ин маъноро дорад?'],[/Welches Wort bedeutet/,'Кадом калима ин маъноро дорад?'],
+  [/heißt/,'Ба олмонӣ чӣ тавр мешавад?'],[/bedeutet|Übersetzung/,'Маънои ин чист?']];
+ if(/Tochter meiner Tante/.test(s))return['Духтари хола (амма)-ам ба олмонӣ чӣ ном дорад?',''];
+ if(/Jahreszeit hat viel Schnee/.test(s))return['Дар кадом фасли сол барфи зиёд меборад?',''];
+ const h=(R.find(r=>r[0].test(s))||[0,'Ҷавоби дурустро интихоб кунед'])[1];
+ const parts=[...s.matchAll(/„([^“"]*)[“"]/g)].map(m=>m[1]);
+ return[h,parts.join(' – ')+(note?` (${note})`:'')];
+}
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// 15 book questions + 15 new ones built from this chapter's words
+function makeTest(k){
+ const list=k.q.map((q,i)=>{const [h,t]=tg(q[0]);return{h,t,o:q[1],r:'ABCD'.indexOf(k.a[i])}});
+ const words=mix(k.w),used=new Set();
+ const make=(h,t,right,others)=>{const o=mix([right,...others]);list.push({h,t,o,r:o.indexOf(right)})};
+ const take=(n,ok,fn)=>{let c=0;for(const w of words){if(c==n)break;if(used.has(w[0])||!ok(w))continue;used.add(w[0]);fn(w);c++}};
+ const wrong=(w,col)=>mix([...new Set(k.w.filter(x=>x[col]!==w[col]&&x[3]!==w[3]).map(x=>x[col]))]).slice(0,3);
+ const noun=w=>/^(der|die|das) /.test(w[1])&&!/Pl\.|\*/.test(w[1]);
+ take(5,noun,w=>{const a=w[1].split(' ')[0];make('Артикли ин калима кадом аст?',w[1].slice(a.length+1).split(',')[0].replace(/ \(.*\)/,'')+' — '+w[3],a,['der','die','das'].filter(x=>x!==a))});
+ take(5,()=>true,w=>make('Тарҷумаи тоҷикиро интихоб кунед',w[1],w[3],wrong(w,3)));
+ take(5,()=>true,w=>make('Ба олмонӣ чӣ тавр мешавад?',w[3],w[1],wrong(w,1)));
+ return mix(list);
+}
+const best=i=>Math.max(srv[i+1]||0,+store('t'+(i+1))||0);
+// first chapter before i whose test is not passed yet, or -1
+const need=i=>{if(isAdmin)return -1;for(let j=0;j<i;j++)if(best(j)<PASS)return j;return -1};
 const lv=i=>i<10?'A1':i<20?'A2':'B1',COL={A1:'#2563c9',A2:'#218358',B1:'#7a4bb5'};
 async function api(o){
  if(!window.API||!INIT)return null;
@@ -92,8 +123,8 @@ function home(){
  <div class="warn">⚠️ Агар 5 рӯз пайиҳам дарсро такрор накунед, барнома шуморо хориҷ мекунад.</div>`;
  D.forEach((k,i)=>{
   if(i%10===0)h+=`<h3>Сатҳи ${lv(i)}</h3>`;
-  const s=store('k'+k.n),tag=k.lock?'🔒':s!=null?`⭐ ${+s}/15`:i===0&&!opened?'Ройгон':'›';
-  h+=`<button class="ch" data-ch="${i}"><span class="n" style="background:${COL[lv(i)]}">${k.n}</span><span class="t">${E(k.t)}<small>50 калима · 15 савол</small></span><span>${tag}</span></button>`});
+  const s=best(i),tag=k.lock||need(i)>=0?'🔒':s?`⭐ ${s}/30`:i===0&&!opened?'Ройгон':'›';
+  h+=`<button class="ch" data-ch="${i}"><span class="n" style="background:${COL[lv(i)]}">${k.n}</span><span class="t">${E(k.t)}<small>50 калима · 30 савол</small></span><span>${tag}</span></button>`});
  screen('home','Olmoniomuz',h);
 }
 const btn=t=>`<button class="sp" data-s="${E(t)}" aria-label="Талаффуз">🔊</button>`;
@@ -104,8 +135,13 @@ function word(w){
 function open_(i){
  c=i;p=0;const k=D[c];
  if(k.lock)return lock();
+ const j=need(i);
+ if(j>=0){
+  screen('gate',`Боби ${k.n}`,`<small>🔒 Ҳоло баста</small><h2>${E(k.t)}</h2><p>Аввал боби ${j+1}-ро аз худ кунед: тести онро камаш <b>${PASS} аз 30</b> супоред.</p><p>Беҳтарин натиҷаи шумо: <b>${best(j)}/30</b></p><button class="wide" data-ch="${j}">📖 Ба боби ${j+1}</button>`);
+  return;
+ }
  store('last_ch',i);
- pages=[`<small>Сатҳи ${lv(i)}</small><h2>Kapitel ${k.n}</h2><h2>${E(k.t)}</h2><small>${E(k.sub)}</small><p>📖 50 калима<br>💬 Ҷумлаҳои намунавӣ<br>✏️ Грамматика<br>✅ 15 саволи тест</p><p><small>Барои варақ задан ангуштро ба чап ё рост кашед.</small></p>`];
+ pages=[`<small>Сатҳи ${lv(i)}</small><h2>Kapitel ${k.n}</h2><h2>${E(k.t)}</h2><small>${E(k.sub)}</small><p>📖 50 калима<br>💬 Ҷумлаҳои намунавӣ<br>✏️ Грамматика<br>✅ 30 саволи тест</p><p><small>Барои варақ задан ангуштро ба чап ё рост кашед.</small></p>`];
  for(let j=0;j<50;j+=5)pages.push(k.w.slice(j,j+5).map(word).join(''));
  pages.push('<h2>💬 Ҷумлаҳои намунавӣ</h2>'+k.s.map(s=>`<div class="w">${btn(s[0])}<div><b>${E(s[0])}</b><div class="tr">${E(s[1])}</div><small>${E(s[2])}</small></div></div>`).join(''));
  if(k.g.length)pages.push(`<h2>✏️ Грамматика</h2><pre>${E(k.g.join('\n'))}</pre>`);
@@ -122,16 +158,16 @@ function turn(n){
 }
 function quiz(){
  if(D[c].lock)return;ping();
- let i=0,score=0,my;const k=D[c];
+ let i=0,score=0,my;const k=D[c],list=makeTest(k);
  const step=()=>{
   if(my!==undefined&&my!==run)return;
-  if(i==15){
-   const g=score>=14?'🏆 Аъло':score>=12?'🎉 Хуб':score>=9?'👍 Қаноатбахш':'🔁 Мавзӯъро такрор кунед';
-   const best=Math.max(score,+store('k'+k.n)||0);store('k'+k.n,best);api({a:'result',k:k.n,score});
-   screen('quiz','Натиҷа',`<div class="score">${score}/15</div><h2 style="text-align:center">${g}</h2><p style="text-align:center"><small>Беҳтарин натиҷа: ${best}</small></p><button class="wide" id="re">Аз нав супоридан</button><p></p><button class="wide ghost" data-ch="${c<29?c+1:c}">Боби оянда ›</button>`,100);
+  if(i==TOTAL){
+   const g=score>=28?'🏆 Аъло':score>=25?'🎉 Хуб':score>=PASS?'👍 Қаноатбахш':'🔁 Мавзӯъро такрор кунед';
+   const top=Math.max(score,best(c));store('t'+k.n,top);srv[k.n]=top;api({a:'result',k:k.n,score});
+   screen('quiz','Натиҷа',`<div class="score">${score}/30</div><h2 style="text-align:center">${g}</h2><p style="text-align:center"><small>Беҳтарин натиҷа: ${top}</small></p><p style="text-align:center">${top>=PASS?(c<29?'✅ Боби оянда кушода шуд.':'🎓 Шумо китобро тамом кардед!'):`🔒 Барои боби оянда камаш ${PASS} хол лозим.`}</p><button class="wide" id="re">Аз нав супоридан</button><p></p>${top>=PASS&&c<29?`<button class="wide ghost" data-ch="${c+1}">Боби оянда ›</button>`:''}`,100);
    $('re').onclick=quiz;return}
-  const q=k.q[i],right='ABCD'.indexOf(k.a[i]);
-  screen('quiz',`Тест · боби ${k.n}`,`<small>Саволи ${i+1} аз 15</small><h2>${E(q[0])}</h2>`+q[1].map(o=>`<button class="o">${E(o)}</button>`).join(''),i/15*100);
+  const q=list[i],right=q.r;
+  screen('quiz',`Тест · боби ${k.n}`,`<small>Саволи ${i+1} аз ${TOTAL}</small><h2>${E(q.h)}</h2>${q.t?`<p style="font-size:19px">${E(q.t)}</p>`:''}`+q.o.map(o=>`<button class="o">${E(o)}</button>`).join(''),i/TOTAL*100);
   my=run;
   const bs=[...document.querySelectorAll('.o')];
   bs.forEach((b,j)=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);bs[right].className='o ok';if(j==right)score++;else b.className='o no';setTimeout(()=>{i++;step()},1100)});
@@ -161,7 +197,7 @@ function lock(){
   if(!INIT){$('err').textContent='Платформаро аз дохили боти Telegram кушоед.';return}
   $('send').disabled=true;$('send').textContent='Фиристода истодааст…';
   const x=await api({a:'receipt',img}),my=$('err');
-  if(x&&x.sent){if(x.key)return unlock(x.key);note='✅ Чек фиристода шуд. Пас аз санҷиш ба шумо дар бот хабар меояд.';if(my){my.textContent=note;$('send').textContent='Фиристода шуд'}return}
+  if(x&&x.sent){Object.assign(srv,x.res||{});if(x.key)return unlock(x.key);note='✅ Чек фиристода шуд. Пас аз санҷиш ба шумо дар бот хабар меояд.';if(my){my.textContent=note;$('send').textContent='Фиристода шуд'}return}
   if(!my)return;
   my.textContent=x&&x.error==='limit'?'Шумо чекро чанд бор фиристодед. Дертар санҷед.':x&&x.status==='no'?NOTE.no:'Чек фиристода нашуд. Боз кӯшиш кунед.';
   $('send').disabled=false;$('send').textContent='Фиристодани чек';
@@ -181,6 +217,7 @@ const NOTE={wait:'⏳ Дархости шумо дар санҷиш аст.',out
 async function access(manual){
  const x=await api({a:'status'});
  if(x&&x.admin){isAdmin=true;$('adm').hidden=false}
+ if(x&&x.res){Object.assign(srv,x.res);if(view==='home')home()}
  if(x&&x.key)return unlock(x.key);
  note=!INIT?(manual?'Платформаро аз дохили боти Telegram кушоед.':''):!x||!x.status?'Пайвастшавӣ нашуд. Дертар санҷед.':NOTE[x.status]||(manual?'Ҳоло иҷозат дода нашудааст.':'');
  if(x&&x.setup)note='ID-и Telegram-и шумо: '+x.id;
@@ -193,7 +230,7 @@ async function panel(a,id){
  if(!x||!x.users){$('page').innerHTML='<p>Рӯйхат бор нашуд.</p>';return}
  const n=s=>x.users.filter(u=>u.status===s).length,order={wait:0,ok:1,out:2,new:3,no:4};
  $('page').innerHTML=`<div class="st"><div><b>${x.users.length}</b><small>Ҳамагӣ</small></div><div><b>${n('wait')}</b><small>Интизор</small></div><div><b>${n('ok')}</b><small>Фаъол</small></div></div>`+
- x.users.sort((a,b)=>order[a.status]-order[b.status]).map(u=>`<div class="u"><b>${E(u.name)}</b> <small>${u.un?'@'+E(u.un):''}</small><br>${ST[u.status]||''}<br><small>${Object.entries(u.res).map(([k,r])=>`Боби ${+k}: ✔${+r} ✘${15-r}`).join(' · ')||'Тест насупоридааст'}</small><div class="act"><button data-ok="${+u.id}">Иҷозат</button><button class="red" data-no="${+u.id}">Бастан</button></div></div>`).join('');
+ x.users.sort((a,b)=>order[a.status]-order[b.status]).map(u=>`<div class="u"><b>${E(u.name)}</b> <small>${u.un?'@'+E(u.un):''}</small><br>${ST[u.status]||''}<br><small>${Object.entries(u.res).map(([k,r])=>`Боби ${+k}: ✔${+r} ✘${30-r}`).join(' · ')||'Тест насупоридааст'}</small><div class="act"><button data-ok="${+u.id}">Иҷозат</button><button class="red" data-no="${+u.id}">Бастан</button></div></div>`).join('');
 }
 $('home').onclick=home;$('adm').onclick=()=>panel();$('tb').onclick=quiz;
 $('pr').onclick=()=>turn(p-1);$('nx').onclick=()=>turn(p+1);
