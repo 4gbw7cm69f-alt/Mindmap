@@ -68,19 +68,32 @@ header{padding:12px 14px}
 table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:13px;text-align:center}th{color:var(--mut);font-weight:600}td,th{padding:6px 2px;border-bottom:1px solid var(--line)}td.g{color:#218358;font-weight:700}td.r{color:#c43d52;font-weight:700}
 .wide.lead{background:#fff;color:var(--navy);border:1px solid var(--line);margin:12px 0}
 .ab{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}.ab>b{min-width:40px;font-size:20px}.ab div{flex:1;min-width:0}.ab small{display:block;color:var(--mut)}.ab.me{border:2px solid var(--blue)}
-#page:has(.rd){background:transparent;box-shadow:none;padding:0}
-.ph{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 12px;font-size:17px}.ph span{font-size:12px;font-weight:700;background:var(--navy);color:#fff;border-radius:20px;padding:4px 10px}
-.wc,.wc:last-child{display:block;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 3px 12px #10233f0f}
-.wh{display:flex;align-items:center;gap:10px}.wh>i{flex:none;width:30px;height:30px;border-radius:9px;background:var(--navy);color:var(--gold);font:800 13px/30px system-ui;text-align:center}.wh>div{flex:1;min-width:0}.wh b{display:block;font-size:21px;line-height:1.25;overflow-wrap:anywhere}.wh small{display:block}
-.wc .tr{font-size:18px;font-weight:700;margin:10px 0 6px}
-.lang{display:flex;flex-wrap:wrap;gap:6px}.lang span{font-size:13px;background:var(--bg);border-radius:8px;padding:3px 9px}.lang em{font-style:normal;font-size:10px;font-weight:800;color:var(--mut);margin-right:5px}
-.wc .ex{display:flex;gap:10px;align-items:center;margin-top:10px;background:#fff8e8;border-left:4px solid var(--gold);border-radius:10px;padding:8px 10px}
-.wc.sn{display:flex;gap:12px}
-.wc pre{margin:0;white-space:pre-wrap;font:15px/1.7 system-ui,sans-serif}
-.cover{position:relative;text-align:center;color:#fff;background:linear-gradient(145deg,#0b1a33,#1d4ea8);border-radius:24px;padding:28px 18px;box-shadow:0 10px 26px #10233f30}
-.cover .lvl{background:var(--gold);color:var(--navy);font-weight:800;font-size:12px;border-radius:20px;padding:5px 12px}.cover .big{font-size:76px;font-weight:800;line-height:1.1;color:var(--gold);margin-top:14px}.cover h2{margin:4px 0;font-size:26px}.cover p{margin:6px 0 0;opacity:.8}
-.parts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.parts div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;font-size:12px;color:var(--mut)}.parts span{display:block;font-size:24px}.parts b{display:block;font-size:17px;color:var(--navy)}
-.hint{text-align:center;font-size:13px;color:var(--mut)}
+body:has(.rd){background:#d9cdb4}
+body:has(.rd) header{background:#3b2a1e;color:#f4ead3;box-shadow:none}body:has(.rd) header button{background:none;color:#e6d6b4}
+#stage{position:relative;perspective:1800px}
+#page:has(.rd),.leaf{box-sizing:border-box;min-height:70vh;color:#2b2118;font-family:"PT Serif",Georgia,"Times New Roman",serif;padding:14px 18px 34px 24px;border-radius:3px 10px 10px 3px;
+ background:linear-gradient(90deg,#c9b98f 0,#efe5cb 10px,#fbf6e8 34px,#fbf6e8 100%);box-shadow:2px 0 0 #e9dfc4,4px 1px 0 #cdbf9d,6px 2px 0 #e9dfc4,8px 3px 0 #c4b48f,0 14px 26px #3b2a1e55;position:relative;overflow:hidden}
+#page:has(.rd){margin-right:8px;counter-reset:none}
+.leaf{position:absolute;left:0;width:calc(100% - 8px);transform-origin:left center;backface-visibility:hidden;pointer-events:none;z-index:3}
+.turn-f{animation:turnf .6s cubic-bezier(.45,.05,.35,1) forwards}.turn-b{animation:turnb .6s cubic-bezier(.45,.05,.35,1) forwards}
+@keyframes turnf{from{transform:rotateY(0);filter:brightness(1)}to{transform:rotateY(-110deg);filter:brightness(.72)}}
+@keyframes turnb{from{transform:rotateY(-110deg);filter:brightness(.72)}to{transform:rotateY(0);filter:brightness(1)}}
+.ph{display:flex;justify-content:space-between;align-items:center;font-style:italic;font-size:13px;color:#8a7658;border-bottom:1px solid #cdbb94;padding-bottom:4px}
+.ph button{background:none;color:#8a3b25;font:italic 13px "PT Serif",Georgia,serif;padding:0}body.notr .ph button{text-decoration:line-through}
+.wd{display:flex;align-items:flex-start;gap:8px;padding:13px 0;border-bottom:1px dotted #d5c6a3}.wd:last-child{border:0}
+.wt{flex:1;min-width:0}.de{font-size:21px;font-weight:700;overflow-wrap:anywhere}.de b{font-weight:400;font-style:italic}.de .der{color:#1f4e8c}.de .die{color:#9a2b35}.de .das{color:#2f6b45}
+.de b.der{color:#1f4e8c}.de b.die{color:#9a2b35}.de b.das{color:#2f6b45}.de.sm{font-size:18px;font-weight:400}
+.wd .tr{font-size:17px;margin-top:3px}
+body.notr .wd:not(.open) .tr{color:transparent;background:#e9ddbf;width:45%;user-select:none}
+.xtra{display:none;font-size:14px;font-style:italic;color:#806d52;margin-top:6px}.xtra p{margin:3px 0}.wd.open .xtra{display:block}.exm{color:#2b2118}
+.wd>.sp,.exm .sp{background:none;opacity:.45;width:34px;height:34px;padding:0;filter:sepia(1)}
+.cover{text-align:center;margin:8vh 0 0;padding:36px 12px;border:3px double #a8915f}
+.cover h2{font-size:32px;margin:18px 0 8px;font-weight:700}.cover p{font-style:italic;margin:0 0 30px}.cover small{color:#8a7658;letter-spacing:2px;text-transform:uppercase;font-size:11px}
+.cover h2:after{content:'❦';display:block;font-weight:400;font-size:22px;color:#a8915f;margin-top:12px}
+.gr{white-space:pre-wrap;font:16px/1.9 "PT Serif",Georgia,serif;margin:12px 0}
+#page:has(.rd):after,.leaf:after{content:attr(data-num);position:absolute;bottom:9px;left:0;right:0;text-align:center;font-size:13px;color:#8a7658}
+body:has(.rd) #nav button{background:#3b2a1e;color:#f4ead3;box-shadow:none}body:has(.rd) #num{color:#5c4a33;visibility:hidden}
+.pron{font-size:15px;font-style:italic;color:#806d52;margin-top:2px}
 </style></head><body>
 <header><button id="home">☰ Бобҳо</button><b id="title">Olmoniomuz</b><button id="tb">Тест</button><button id="adm" hidden>Админ</button></header>
 <div id="bar"><i></i></div><div id="msg"></div>
@@ -178,7 +191,8 @@ async function leaders(){
 const btn=t=>`<button class="sp" data-s="${E(t)}" aria-label="Талаффуз">🔊</button>`;
 function word(w){
  const a=(w[1].match(/^(der|die|das) /)||[])[1]||'';
- return `<div class="w wc"><div class="wh"><i>${E(w[0])}</i><div><b class="${a}">${E(w[1])}</b>${w[2]?`<small>[${E(w[2])}]</small>`:''}</div>${btn(w[1])}</div><div class="tr">${E(w[3])}</div><div class="lang"><span><em>RU</em>${E(w[4])}</span><span><em>EN</em>${E(w[5])}</span></div>${w[6]?`<div class="ex">${btn(w[6])}<span>${E(w[6])}</span></div>`:''}</div>`;
+ const m=w[1].match(/^(der|die|das)\s+(.*)$/);
+ return `<div class="wd" data-more="1"><div class="wt"><div class="de">${m?`<b class="${a}">${m[1]}</b> ${E(m[2])}`:E(w[1])}</div>${w[2]?`<div class="pron">[${E(w[2])}]</div>`:''}<div class="tr">${E(w[3])}</div><div class="xtra"><p>${E(w[4])} · ${E(w[5])}</p>${w[6]?`<p class="exm">${E(w[6])} ${btn(w[6])}</p>`:''}</div></div>${btn(w[1])}</div>`;
 }
 function open_(i){
  c=i;p=0;const k=D[c];
@@ -189,20 +203,25 @@ function open_(i){
   return;
  }
  store('last_ch',i);
- pages=[`<div class="rd cover"><span class="lvl">Сатҳи ${lv(i)}</span><div class="big">${k.n}</div><h2>${E(k.t)}</h2><p>${E(k.sub)}</p></div><div class="parts"><div><span>📖</span><b>50</b>калима</div><div><span>💬</span><b>${k.s.length}</b>ҷумла</div><div><span>✏️</span><b>Грамматика</b>қоидаҳо</div><div><span>✅</span><b>30</b>саволи тест</div></div><p class="hint">👆 Барои варақ задан ангуштро ба чап ё рост кашед</p>`];
- for(let j=0;j<50;j+=5)pages.push(`<div class="rd ph"><b>📖 Калимаҳо</b><span>${j+1}–${j+5} аз 50</span></div>`+k.w.slice(j,j+5).map(word).join(''));
- pages.push('<div class="rd ph"><b>💬 Ҷумлаҳои намунавӣ</b></div>'+k.s.map(s=>`<div class="w wc sn">${btn(s[0])}<div><b>${E(s[0])}</b><div class="tr">${E(s[1])}</div><small>${E(s[2])}</small></div></div>`).join(''));
- if(k.g.length)pages.push(`<div class="rd ph"><b>✏️ Грамматика</b></div><div class="wc"><pre>${E(k.g.join('\n'))}</pre></div>`);
+ pages=[`<div class="rd cover"><small>${lv(i)} · Боби ${k.n}</small><h2>${E(k.t)}</h2><p>${E(k.sub)}</p><small>50 калима · 30 савол</small></div>`];
+ for(let j=0;j<50;j+=5)pages.push(`<div class="rd ph"><span>${j+1}–${j+5} / 50</span><button data-hide="1">Тарҷума</button></div>`+k.w.slice(j,j+5).map(word).join(''));
+ pages.push('<div class="rd ph"><span>Ҷумлаҳо</span><button data-hide="1">Тарҷума</button></div>'+k.s.map(s=>`<div class="wd" data-more="1"><div class="wt"><div class="de sm">${E(s[0])}</div><div class="tr">${E(s[1])}</div><div class="xtra"><p>${E(s[2])}</p></div></div>${btn(s[0])}</div>`).join(''));
+ if(k.g.length)pages.push(`<div class="rd ph"><span>Грамматика</span></div><pre class="gr">${E(k.g.join('\n'))}</pre>`);
  show();
 }
 function show(){
  screen('read',`Боби ${D[c].n} · ${D[c].t}`,pages[p],(p+1)/pages.length*100);
- $('num').textContent=(p+1)+' / '+pages.length;$('pr').disabled=!p;$('nx').textContent=p==pages.length-1?'Тест ›':'Баъд ›';
+ $('num').textContent=(p+1)+' / '+pages.length;$('page').dataset.num='— '+(p+1)+' —';$('pr').disabled=!p;$('nx').textContent=p==pages.length-1?'Тест ›':'Баъд ›';
 }
 function turn(n){
  if(busy||n<0)return;if(n>=pages.length)return quiz();
- ping(n===pages.length-1);busy=true;$('page').classList.add('out');const my=run;
- setTimeout(()=>{busy=false;if(my!==run)return;p=n;show();$('page').classList.add('in')},250);
+ ping(n===pages.length-1);busy=true;const my=run,fwd=n>p,el=$('page');
+ const leaf=()=>{const x=el.cloneNode(true);x.removeAttribute('id');x.className='leaf '+(fwd?'turn-f':'turn-b');x.style.top=el.offsetTop+'px';x.style.height=el.offsetHeight+'px';return x};
+ let x;
+ if(fwd){x=leaf();p=n;show()}
+ else{const was=el.innerHTML,old=p;p=n;show();x=leaf();el.innerHTML=was;p=old}
+ $('stage').appendChild(x);const now=run;
+ setTimeout(()=>{x.remove();busy=false;if(!fwd&&run===now){p=n;show()}},600);
 }
 function quiz(){
  if(D[c].lock)return;ping();
@@ -317,7 +336,9 @@ function list(){
 $('home').onclick=home;$('adm').onclick=()=>panel();$('tb').onclick=quiz;
 $('pr').onclick=()=>turn(p-1);$('nx').onclick=()=>turn(p+1);
 $('page').addEventListener('click',e=>{
- const t=e.target.closest('[data-s],[data-ch],[data-ok],[data-no],[data-tab],[data-flt],[data-open],[data-go]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-s],[data-ch],[data-ok],[data-no],[data-tab],[data-flt],[data-open],[data-go],[data-hide],[data-more]');if(!t)return;const d=t.dataset;
+ if(d.hide){document.body.classList.toggle('notr');document.querySelectorAll('.wd.open').forEach(x=>x.classList.remove('open'));return}
+ if(d.more){t.classList.toggle('open');return}
  if(d.go)return leaders();
  if(d.tab){tab=d.tab;return home()}
  if(d.flt){flt=d.flt;return list()}
