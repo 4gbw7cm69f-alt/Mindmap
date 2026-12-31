@@ -47,6 +47,25 @@ nav{display:flex;justify-content:space-between;align-items:center;margin-top:14p
 #msg{display:none;background:#fff6de;padding:10px 14px;font-size:14px}
 pre{white-space:pre-wrap;font-family:inherit;background:#eef4ff;padding:12px;border-radius:12px}
 .score{font-size:56px;font-weight:800;text-align:center}
+header{padding:12px 14px}
+.hero{background:linear-gradient(145deg,#0b1a33,#1d4ea8);padding:20px 18px}
+.hero .row{display:flex;justify-content:space-between;align-items:center;gap:10px}.hero h1{font-size:25px}.hero p{margin:0}
+.hero .wide{background:#f5b83d;color:#10233f}
+.ring{width:76px;height:76px;flex:none;border-radius:50%;background:conic-gradient(#f5b83d calc(var(--p)*1%),#ffffff26 0);display:grid;place-items:center}
+.ring span{width:60px;height:60px;border-radius:50%;background:#15356e;display:grid;place-items:center;font-weight:800}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.kpi div{background:#ffffff17;border-radius:12px;padding:8px;text-align:center;font-size:11px}.kpi b{display:block;font-size:20px}
+.seg{display:flex;background:#e4e8f0;border-radius:14px;padding:4px;margin:14px 0 12px}.seg button{flex:1;background:none;color:var(--mut);padding:9px}.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px #10233f22}
+.ch{border-radius:16px;padding:14px}.ch .n{background:#e8f0fd;color:#2563c9;font-weight:800}.ch .n.done{background:#218358;color:#fff}.ch.shut .n{background:#eef0f4;color:#98a1b2}
+.ch em{display:block;height:4px;background:#eef0f4;border-radius:4px;margin-top:6px;overflow:hidden}.ch em i{display:block;height:100%;background:#218358}.go{color:var(--mut);font-size:18px}
+.st{grid-template-columns:repeat(2,1fr)}.st div{text-align:left;padding:12px 14px;box-shadow:0 1px 4px #10233f10}
+.search{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin:12px 0 8px;background:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.chips button{flex:none;padding:7px 12px;border-radius:20px;background:#fff;color:var(--navy);font-size:13px}.chips button.on{background:var(--navy);color:#fff}
+.u{box-shadow:0 1px 5px #10233f12;padding:14px}.top{display:flex;gap:10px;align-items:center}.top div{flex:1;min-width:0}.top small{display:block}
+.av{width:42px;height:42px;border-radius:50%;background:#e8f0fd;color:#2563c9;font-weight:800;display:grid;place-items:center;flex:none;text-transform:uppercase}
+.badge{font-size:11px;font-weight:700;border-radius:20px;padding:4px 9px;background:#eef0f4;color:#6b7689}.badge.ok{background:#e3f4ea;color:#218358;border:0}.badge.wait{background:#fff1d1;color:#8a5a00}.badge.no,.badge.out{background:#fde8eb;color:#c43d52;border:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tags span{font-size:12px;background:var(--bg);border-radius:8px;padding:4px 8px;color:var(--mut)}.tags span.yes{background:#e3f4ea;color:#1c6b47}
+.more{margin-top:10px;text-align:center;font-size:13px;color:#2563c9;font-weight:600}
+table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:13px;text-align:center}th{color:var(--mut);font-weight:600}td,th{padding:6px 2px;border-bottom:1px solid var(--line)}td.g{color:#218358;font-weight:700}td.r{color:#c43d52;font-weight:700}
 </style></head><body>
 <header><button id="home">☰ Бобҳо</button><b id="title">Olmoniomuz</b><button id="tb">Тест</button><button id="adm" hidden>Админ</button></header>
 <div id="bar"><i></i></div><div id="msg"></div>
@@ -60,7 +79,7 @@ const D=[{"n":1,"t":"Der Mensch","sub":"Инсон • Человек","w":[[1,"
 const PAY={num:'009664199',way:'Алиф Мобӣ',name:'Бузургмеҳр Абдуллоев',price:99};
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 try{const t=Telegram.WebApp;t.ready();t.expand();t.setHeaderColor('#10233f')}catch(e){}
-let c=0,p=0,pages=[],busy=false,run=0,view='home',note='',img='',pinged=false,opened=false,isAdmin=false;
+let c=0,p=0,pages=[],busy=false,run=0,view='home',note='',img='',opened=false,isAdmin=false;
 const INIT=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||'';
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const PASS=21,TOTAL=30,srv={};
@@ -99,7 +118,8 @@ async function api(o){
  if(!window.API||!INIT)return null;
  try{return await(await fetch(window.API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,init:INIT})})).json()}catch(e){return null}
 }
-function ping(){if(!pinged){pinged=true;api({a:'ping'})}}
+const sent=new Set();
+function ping(done){const key=c+(done?'d':'');if(!sent.has(key)){sent.add(key);api({a:'ping',k:c+1,done:done?1:0})}}
 function warn(t){$('msg').textContent=t;$('msg').style.display='block'}
 function say(t){
  const s=window.speechSynthesis;
@@ -117,15 +137,21 @@ function screen(v,title,html,pos){
  $('nav').style.display=v==='read'?'flex':'none';$('tb').hidden=v!=='read'||!!D[c].lock;$('home').hidden=v==='home';
  $('adm').hidden=!isAdmin;$('bar').firstChild.style.width=(pos||0)+'%';scrollTo(0,0);
 }
+let tab=null;
 function home(){
- const last=+store('last_ch')||0;
- let h=`<div class="hero"><small>OLMONIOMUZ</small><h1>Deutsch Mindmap</h1><p>30 боб · 1500 калима · A1–B1</p><button data-ch="${last}">▶ ${store('last_ch')?'Давом додан':'Оғоз кардан'}: боби ${last+1}</button></div>
- <div class="warn">⚠️ Агар 5 рӯз пайиҳам дарсро такрор накунед, барнома шуморо хориҷ мекунад.</div>`;
+ const last=+store('last_ch')||0;if(tab===null)tab=lv(last);
+ const passed=D.filter((k,i)=>best(i)>=PASS).length,pc=Math.round(passed/30*100);
+ let h=`<div class="hero"><div class="row"><div><small>OLMONIOMUZ</small><h1>Deutsch Mindmap</h1><p>1500 калима · A1–B1</p></div><div class="ring" style="--p:${pc}"><span>${pc}%</span></div></div>
+ <div class="kpi"><div><b>${passed}</b>боб супорида</div><div><b>${passed*50}</b>калима</div><div><b>${30-passed}</b>боқӣ монд</div></div>
+ <button class="wide" data-ch="${last}">${store('last_ch')?'Давом додан':'Оғоз кардан'} · боби ${last+1} →</button></div>
+ <div class="warn">⚠️ Агар 5 рӯз пайиҳам дарсро такрор накунед, барнома шуморо хориҷ мекунад.</div>
+ <div class="seg">${['A1','A2','B1'].map(l=>`<button data-tab="${l}" class="${l===tab?'on':''}">${l}</button>`).join('')}</div>`;
  D.forEach((k,i)=>{
-  if(i%10===0)h+=`<h3>Сатҳи ${lv(i)}</h3>`;
-  const s=best(i),tag=k.lock||need(i)>=0?'🔒':s?`⭐ ${s}/30`:i===0&&!opened?'Ройгон':'›';
-  h+=`<button class="ch" data-ch="${i}"><span class="n" style="background:${COL[lv(i)]}">${k.n}</span><span class="t">${E(k.t)}<small>50 калима · 30 савол</small></span><span>${tag}</span></button>`});
- screen('home','Olmoniomuz',h);
+  if(lv(i)!==tab)return;
+  const s=best(i),shut=k.lock||need(i)>=0;
+  const sm=s>=PASS?`Супорида шуд · ${s}/30`:s?`Натиҷа ${s}/30 · боз кӯшиш кунед`:shut?'Баста':i===0&&!opened?'Ройгон · 50 калима':'50 калима · 30 савол';
+  h+=`<button class="ch ${shut?'shut':''}" data-ch="${i}"><span class="n ${s>=PASS?'done':''}">${s>=PASS?'✓':k.n}</span><span class="t">${E(k.t)}<small>${sm}</small><em><i style="width:${s/30*100}%"></i></em></span><span class="go">${shut?'🔒':'›'}</span></button>`});
+ screen('home','Deutsch Mindmap',h);
 }
 const btn=t=>`<button class="sp" data-s="${E(t)}" aria-label="Талаффуз">🔊</button>`;
 function word(w){
@@ -153,7 +179,7 @@ function show(){
 }
 function turn(n){
  if(busy||n<0)return;if(n>=pages.length)return quiz();
- ping();busy=true;$('page').classList.add('out');const my=run;
+ ping(n===pages.length-1);busy=true;$('page').classList.add('out');const my=run;
  setTimeout(()=>{busy=false;if(my!==run)return;p=n;show();$('page').classList.add('in')},250);
 }
 function quiz(){
@@ -182,7 +208,8 @@ function lock(){
  <div class="step"><i>2</i>Сурати чекро интихоб кунед</div>
  <input id="file" type="file" accept="image/*" hidden><button class="wide ghost" id="pick">📎 Интихоби сурати чек</button><img id="prev" alt="" hidden>
  <div class="step"><i>3</i>Фиристед</div>
- <button class="wide" id="send" disabled>Фиристодани чек</button><p id="err">${E(note)}</p><button class="wide ghost" id="chk">🔄 Санҷидани иҷозат</button>`);
+ <button class="wide" id="send" disabled>Фиристодани чек</button><p id="err">${E(note)}</p>
+ <div class="pay"><b>🔑 Код доред?</b><p></p><input id="code" placeholder="Коди 8-рамза" maxlength="12" autocapitalize="characters" autocomplete="off" style="font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);text-align:center;letter-spacing:3px"><p></p><button class="wide" id="redeem">Даромадан бо код</button><p id="cerr"></p></div><button class="wide ghost" id="chk">🔄 Санҷидани иҷозат</button>`);
  $('copy').onclick=()=>{const ok=()=>$('copy').textContent='✅ Нусха шуд';try{navigator.clipboard.writeText(PAY.num).then(ok,()=>{})}catch(e){}};
  $('pick').onclick=()=>$('file').click();
  $('file').onchange=e=>{
@@ -203,6 +230,13 @@ function lock(){
   $('send').disabled=false;$('send').textContent='Фиристодани чек';
  };
  $('chk').onclick=()=>access(true);
+ $('redeem').onclick=async()=>{
+  const out=$('cerr');if(!INIT){out.textContent='Платформаро аз дохили боти Telegram кушоед.';return}
+  $('redeem').disabled=true;out.textContent='Санҷида истодааст…';
+  const x=await api({a:'redeem',code:$('code').value});$('redeem').disabled=false;
+  if(x&&x.key){Object.assign(srv,x.res||{});return unlock(x.key)}
+  out.textContent=x&&x.error==='code'?'Код нодуруст аст ё аллакай истифода шудааст.':x&&x.error==='limit'?'Кӯшишҳо зиёд шуданд. Дертар санҷед.':x&&x.status==='no'?NOTE.no:'Пайвастшавӣ нашуд. Боз санҷед.';
+ };
 }
 const raw=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
 async function unlock(key){
@@ -223,19 +257,48 @@ async function access(manual){
  if(x&&x.setup)note='ID-и Telegram-и шумо: '+x.id;
  if(view==='lock'&&$('err'))$('err').textContent=note;
 }
-const ST={wait:'⏳ Интизор',ok:'✅ Иҷозат дорад',out:'⌛ Хориҷ (5 рӯз)',no:'⛔ Баста',new:'👤 Нав'};
+const ST={wait:'Интизор',ok:'Фаъол',out:'Хориҷ (5 рӯз)',no:'Баста',new:'Иҷозат надорад'};
+let users=[],today=0,flt='all',find='',code='',openId=null;
+const tested=u=>Object.keys(u.res).length, read=u=>Object.keys((u.meta||{}).read||{}).length, rc=u=>(u.meta||{}).rc;
+const FL=[['all','Ҳама',u=>true],['rc','Чек фиристод',u=>rc(u)!=null],['wait','Интизор',u=>u.status==='wait'],['ok','Фаъол',u=>u.status==='ok'],['idle','Дарс накардааст',u=>!tested(u)&&!read(u)]];
+const when=n=>n==null?'—':n<=0?'имрӯз':n===1?'дирӯз':n+' рӯз пеш';
 async function panel(a,id){
- screen('admin','Панели админ','<p>Бор шуда истодааст…</p>');const my=run;
+ screen('admin','Панели админ',users.length?$('page').innerHTML:'<p>Бор шуда истодааст…</p>');const my=run;
  const x=await api({a:a||'list',id});if(my!==run)return;
- if(!x||!x.users){$('page').innerHTML='<p>Рӯйхат бор нашуд.</p>';return}
- const n=s=>x.users.filter(u=>u.status===s).length,order={wait:0,ok:1,out:2,new:3,no:4};
- $('page').innerHTML=`<div class="st"><div><b>${x.users.length}</b><small>Ҳамагӣ</small></div><div><b>${n('wait')}</b><small>Интизор</small></div><div><b>${n('ok')}</b><small>Фаъол</small></div></div>`+
- x.users.sort((a,b)=>order[a.status]-order[b.status]).map(u=>`<div class="u"><b>${E(u.name)}</b> <small>${u.un?'@'+E(u.un):''}</small><br>${ST[u.status]||''}<br><small>${Object.entries(u.res).map(([k,r])=>`Боби ${+k}: ✔${+r} ✘${30-r}`).join(' · ')||'Тест насупоридааст'}</small><div class="act"><button data-ok="${+u.id}">Иҷозат</button><button class="red" data-no="${+u.id}">Бастан</button></div></div>`).join('');
+ if(!x||!x.users){$('page').innerHTML='<p>Рӯйхат бор нашуд.</p><button class="wide" id="again">Аз нав</button>';$('again').onclick=()=>panel();return}
+ users=x.users;today=x.today;if(x.code)code=x.code;
+ $('page').innerHTML=`<div class="st">${[['Хонандагон',users.length],['Фаъол',users.filter(FL[3][2]).length],['Чек фиристод',users.filter(FL[1][2]).length],['Тест супорид',users.filter(tested).length]].map(([l,n])=>`<div><b>${n}</b><small>${l}</small></div>`).join('')}</div>
+ <button class="wide" id="mk">🔑 Сохтани коди нав</button>${code?`<div class="pay"><div class="num">${E(code)}</div><small>Барои як нафар</small><p></p><button id="cp">📋 Нусха гирифтан</button></div>`:''}
+ <input id="q" class="search" placeholder="🔍 Ҷустуҷӯ: ном ё username" value="${E(find)}"><div class="chips" id="fl"></div><div id="list"></div>`;
+ $('mk').onclick=()=>panel('newcode');
+ if($('cp'))$('cp').onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>$('cp').textContent='✅ Нусха шуд',()=>{})}catch(e){}};
+ $('q').oninput=e=>{find=e.target.value;list()};
+ list();
+}
+function detail(u){
+ const m=u.meta||{},ks=[...new Set([...Object.keys(u.res),...Object.keys(m.read||{})])].sort((a,b)=>a-b);
+ if(!ks.length)return '<p><small>Ҳоло ягон дарсро оғоз накардааст.</small></p>';
+ return '<table><tr><th>Боб</th><th>Дарс</th><th>Дуруст</th><th>Хато</th><th>Кӯшиш</th></tr>'+ks.map(k=>{
+  const s=u.res[k],r=(m.read||{})[k];
+  return `<tr><td>${+k}</td><td>${r===2?'Хонд':r===1?'Оғоз кард':'—'}</td><td class="g">${s==null?'—':+s}</td><td class="r">${s==null?'—':30-s}</td><td>${(m.tries||{})[k]||(s==null?'—':1)}</td></tr>`}).join('')+'</table><small>Натиҷаи беҳтарини ҳар боб.</small>';
+}
+function list(){
+ $('fl').innerHTML=FL.map(([k,l,f])=>`<button data-flt="${k}" class="${k===flt?'on':''}">${l} ${users.filter(f).length}</button>`).join('');
+ const f=FL.find(x=>x[0]===flt)[2],q=find.toLowerCase(),order={wait:0,ok:1,out:2,new:3,no:4};
+ const arr=users.filter(u=>f(u)&&(u.name+' '+u.un).toLowerCase().includes(q)).sort((a,b)=>order[a.status]-order[b.status]);
+ $('list').innerHTML=arr.map(u=>{
+  const passed=Object.values(u.res).filter(s=>s>=PASS).length,one=u.res[1];
+  return `<div class="u"><div class="top" data-open="${+u.id}"><span class="av">${E((u.name||'?').trim()[0]||'?')}</span><div><b>${E(u.name)}</b><small>${u.un?'@'+E(u.un)+' · ':''}${when(u.ago)}</small></div><span class="badge ${u.status}">${ST[u.status]||''}</span></div>
+  <div class="tags"><span class="${one>=PASS?'yes':''}">Боби 1: ${one!=null?one+'/30':(u.meta&&u.meta.read&&u.meta.read[1])?'хонд, тест надод':'оғоз накард'}</span><span class="${rc(u)!=null?'yes':''}">🧾 ${rc(u)!=null?'Чек: '+when(today-rc(u)):'Чек нафиристод'}</span><span>Супорид: ${passed}/30 боб</span></div>
+  ${openId==u.id?detail(u)+`<div class="act"><button data-ok="${+u.id}">✓ Иҷозат</button><button class="red" data-no="${+u.id}">Бастан</button></div>`:`<div class="more" data-open="${+u.id}">Натиҷаҳо ва амалҳо ▾</div>`}</div>`}).join('')||'<p style="text-align:center"><small>Ҳеҷ кас нест.</small></p>';
 }
 $('home').onclick=home;$('adm').onclick=()=>panel();$('tb').onclick=quiz;
 $('pr').onclick=()=>turn(p-1);$('nx').onclick=()=>turn(p+1);
 $('page').addEventListener('click',e=>{
- const t=e.target.closest('[data-s],[data-ch],[data-ok],[data-no]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-s],[data-ch],[data-ok],[data-no],[data-tab],[data-flt],[data-open]');if(!t)return;const d=t.dataset;
+ if(d.tab){tab=d.tab;return home()}
+ if(d.flt){flt=d.flt;return list()}
+ if(d.open){openId=openId==d.open?null:d.open;return list()}
  if(d.s!==undefined)say(d.s);else if(d.ch!==undefined)open_(+d.ch);else if(d.ok)panel('approve',d.ok);else if(confirm('Дастрасиро бандам?'))panel('block',d.no);
 });
 let x0,y0;
