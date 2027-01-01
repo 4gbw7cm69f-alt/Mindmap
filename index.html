@@ -97,6 +97,7 @@ body:has(.rd) #nav button{background:#3b2a1e;color:#f4ead3;box-shadow:none}body:
 .dcard{border:2px solid var(--gold)}
 .dn{display:flex;justify-content:space-between;gap:8px;margin-top:16px}.dn button{background:none;color:#8a3b25;font:italic 15px "PT Serif",Georgia,serif;padding:8px 0}
 .wd.ans .wt{padding-left:16px}
+.st button{background:var(--card);color:inherit;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font:inherit}.st button b,.st button small{display:block}
 </style></head><body>
 <header><button id="home">☰ Бобҳо</button><b id="title">Olmoniomuz</b><button id="tb">Тест</button><button id="adm" hidden>Админ</button></header>
 <div id="bar"><i></i></div><div id="msg"></div>
@@ -331,14 +332,14 @@ const ST={wait:'Интизор',ok:'Фаъол',out:'Хориҷ (5 рӯз)',no:'
 let users=[],today=0,flt='all',find='',code='',openId=null;
 const tested=u=>Object.keys(u.res).length, read=u=>Object.keys((u.meta||{}).read||{}).length, rc=u=>(u.meta||{}).rc;
 const FL=[['all','Ҳама',u=>true],['rc','Чек фиристод',u=>rc(u)!=null],['wait','Интизор',u=>u.status==='wait'],['ok','Фаъол',u=>u.status==='ok'],['idle','Дарс накардааст',u=>!tested(u)&&!read(u)]];
-FL.forEach(x=>{const f=x[2];x[2]=u=>u.status!=='no'&&f(u)});FL.push(['no','Басташуда',u=>u.status==='no']);
+FL.forEach(x=>{const f=x[2];x[2]=u=>u.status!=='no'&&f(u)});FL.push(['no','Басташуда',u=>u.status==='no'],['test','Тест супорид',u=>u.status!=='no'&&tested(u)]);
 const when=n=>n==null?'—':n<=0?'имрӯз':n===1?'дирӯз':n+' рӯз пеш';
 async function panel(a,id){
  screen('admin','Панели админ',users.length?$('page').innerHTML:'<p>Бор шуда истодааст…</p>');const my=run;
  const x=await api({a:a||'list',id});if(my!==run)return;
  if(!x||!x.users){$('page').innerHTML='<p>Рӯйхат бор нашуд.</p><button class="wide" id="again">Аз нав</button>';$('again').onclick=()=>panel();return}
  users=x.users;today=x.today;if(x.code)code=x.code;
- $('page').innerHTML=`<div class="st">${[['Хонандагон',users.filter(FL[0][2]).length],['Фаъол',users.filter(FL[3][2]).length],['Чек фиристод',users.filter(FL[1][2]).length],['Тест супорид',users.filter(u=>u.status!=='no'&&tested(u)).length]].map(([l,n])=>`<div><b>${n}</b><small>${l}</small></div>`).join('')}</div>
+ $('page').innerHTML=`<div class="st">${[['Хонандагон',users.filter(FL[0][2]).length],['Фаъол',users.filter(FL[3][2]).length],['Чек фиристод',users.filter(FL[1][2]).length],['Тест супорид',users.filter(u=>u.status!=='no'&&tested(u)).length]].map(([l,n],i)=>`<button data-flt="${['all','ok','rc','test'][i]}"><b>${n}</b><small>${l}</small></button>`).join('')}</div>
  <button class="wide" id="mk">🔑 Сохтани коди нав</button>${code?`<div class="pay"><div class="num">${E(code)}</div><small>Барои як нафар</small><p></p><button id="cp">📋 Нусха гирифтан</button></div>`:''}
  <input id="q" class="search" placeholder="🔍 Ҷустуҷӯ: ном ё username" value="${E(find)}"><div class="chips" id="fl"></div><div id="list"></div>`;
  $('mk').onclick=()=>panel('newcode');
@@ -373,7 +374,7 @@ $('page').addEventListener('click',e=>{
  if(d.dlg!==undefined)return dopen(+d.dlg);
  if(d.go)return leaders();
  if(d.tab){tab=d.tab;return home()}
- if(d.flt){flt=d.flt;return list()}
+ if(d.flt){flt=d.flt;list();if(t.closest('.st'))$('list').scrollIntoView({behavior:'smooth'});return}
  if(d.open){openId=openId==d.open?null:d.open;return list()}
  if(d.s!==undefined)say(d.s);else if(d.ch!==undefined)open_(+d.ch);else if(d.ok)panel('approve',d.ok);else if(confirm('Ин нафарро аз барнома хориҷ кунам?'))panel('block',d.no);
 });
