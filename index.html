@@ -319,6 +319,7 @@ async function unlock(key){
 const NOTE={wait:'⏳ Дархости шумо дар санҷиш аст.',out:'Шумо 5 рӯз дарсро такрор накардед ва хориҷ шудед. Ба Olmoniomuz муроҷиат кунед ё чекро аз нав фиристед.',no:'Дастрасӣ бекор карда шудааст.',new:''};
 async function access(manual){
  const x=await api({a:'status'});
+ if(x&&x.status==='no'&&!x.admin){document.body.innerHTML='<div style="padding:80px 24px;text-align:center"><h2>⛔ Дастрасӣ баста аст</h2><p>Ба шумо истифодаи платформа иҷозат дода нашудааст.</p></div>';return}
  if(x&&x.admin){isAdmin=true;$('adm').hidden=false}
  if(x&&x.res){Object.assign(srv,x.res);if(view==='home')home()}
  if(x&&x.key)return unlock(x.key);
@@ -330,13 +331,14 @@ const ST={wait:'Интизор',ok:'Фаъол',out:'Хориҷ (5 рӯз)',no:'
 let users=[],today=0,flt='all',find='',code='',openId=null;
 const tested=u=>Object.keys(u.res).length, read=u=>Object.keys((u.meta||{}).read||{}).length, rc=u=>(u.meta||{}).rc;
 const FL=[['all','Ҳама',u=>true],['rc','Чек фиристод',u=>rc(u)!=null],['wait','Интизор',u=>u.status==='wait'],['ok','Фаъол',u=>u.status==='ok'],['idle','Дарс накардааст',u=>!tested(u)&&!read(u)]];
+FL.forEach(x=>{const f=x[2];x[2]=u=>u.status!=='no'&&f(u)});FL.push(['no','Басташуда',u=>u.status==='no']);
 const when=n=>n==null?'—':n<=0?'имрӯз':n===1?'дирӯз':n+' рӯз пеш';
 async function panel(a,id){
  screen('admin','Панели админ',users.length?$('page').innerHTML:'<p>Бор шуда истодааст…</p>');const my=run;
  const x=await api({a:a||'list',id});if(my!==run)return;
  if(!x||!x.users){$('page').innerHTML='<p>Рӯйхат бор нашуд.</p><button class="wide" id="again">Аз нав</button>';$('again').onclick=()=>panel();return}
  users=x.users;today=x.today;if(x.code)code=x.code;
- $('page').innerHTML=`<div class="st">${[['Хонандагон',users.length],['Фаъол',users.filter(FL[3][2]).length],['Чек фиристод',users.filter(FL[1][2]).length],['Тест супорид',users.filter(tested).length]].map(([l,n])=>`<div><b>${n}</b><small>${l}</small></div>`).join('')}</div>
+ $('page').innerHTML=`<div class="st">${[['Хонандагон',users.filter(FL[0][2]).length],['Фаъол',users.filter(FL[3][2]).length],['Чек фиристод',users.filter(FL[1][2]).length],['Тест супорид',users.filter(u=>u.status!=='no'&&tested(u)).length]].map(([l,n])=>`<div><b>${n}</b><small>${l}</small></div>`).join('')}</div>
  <button class="wide" id="mk">🔑 Сохтани коди нав</button>${code?`<div class="pay"><div class="num">${E(code)}</div><small>Барои як нафар</small><p></p><button id="cp">📋 Нусха гирифтан</button></div>`:''}
  <input id="q" class="search" placeholder="🔍 Ҷустуҷӯ: ном ё username" value="${E(find)}"><div class="chips" id="fl"></div><div id="list"></div>`;
  $('mk').onclick=()=>panel('newcode');
@@ -359,7 +361,7 @@ function list(){
   const passed=Object.values(u.res).filter(s=>s>=PASS).length,one=u.res[1];
   return `<div class="u"><div class="top" data-open="${+u.id}"><span class="av">${E((u.name||'?').trim()[0]||'?')}</span><div><b>${E(u.name)}</b><small>${u.un?'@'+E(u.un)+' · ':''}${when(u.ago)}</small></div><span class="badge ${u.status}">${ST[u.status]||''}</span></div>
   <div class="tags"><span class="${one>=PASS?'yes':''}">Боби 1: ${one!=null?one+'/30':(u.meta&&u.meta.read&&u.meta.read[1])?'хонд, тест надод':'оғоз накард'}</span><span class="${rc(u)!=null?'yes':''}">🧾 ${rc(u)!=null?'Чек: '+when(today-rc(u)):'Чек нафиристод'}</span><span>Супорид: ${passed}/30 боб</span></div>
-  ${openId==u.id?detail(u)+`<div class="act"><button data-ok="${+u.id}">✓ Иҷозат</button><button class="red" data-no="${+u.id}">Бастан</button></div>`:`<div class="more" data-open="${+u.id}">Натиҷаҳо ва амалҳо ▾</div>`}</div>`}).join('')||'<p style="text-align:center"><small>Ҳеҷ кас нест.</small></p>';
+  ${openId==u.id?detail(u)+`<div class="act"><button data-ok="${+u.id}">✓ Иҷозат</button><button class="red" data-no="${+u.id}">Хориҷ кардан</button></div>`:`<div class="more" data-open="${+u.id}">Натиҷаҳо ва амалҳо ▾</div>`}</div>`}).join('')||'<p style="text-align:center"><small>Ҳеҷ кас нест.</small></p>';
 }
 $('home').onclick=home;$('adm').onclick=()=>panel();$('tb').onclick=quiz;
 $('pr').onclick=()=>turn(p-1);$('nx').onclick=()=>turn(p+1);
@@ -373,7 +375,7 @@ $('page').addEventListener('click',e=>{
  if(d.tab){tab=d.tab;return home()}
  if(d.flt){flt=d.flt;return list()}
  if(d.open){openId=openId==d.open?null:d.open;return list()}
- if(d.s!==undefined)say(d.s);else if(d.ch!==undefined)open_(+d.ch);else if(d.ok)panel('approve',d.ok);else if(confirm('Дастрасиро бандам?'))panel('block',d.no);
+ if(d.s!==undefined)say(d.s);else if(d.ch!==undefined)open_(+d.ch);else if(d.ok)panel('approve',d.ok);else if(confirm('Ин нафарро аз барнома хориҷ кунам?'))panel('block',d.no);
 });
 let x0,y0;
 $('page').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
