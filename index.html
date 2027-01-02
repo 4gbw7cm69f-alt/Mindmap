@@ -98,6 +98,9 @@ body:has(.rd) #nav button{background:#3b2a1e;color:#f4ead3;box-shadow:none}body:
 .dn{display:flex;justify-content:space-between;gap:8px;margin-top:16px}.dn button{background:none;color:#8a3b25;font:italic 15px "PT Serif",Georgia,serif;padding:8px 0}
 .wd.ans .wt{padding-left:16px}
 .st button{background:var(--card);color:inherit;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font:inherit}.st button b,.st button small{display:block}
+#gate{position:fixed;inset:0;z-index:99;background:var(--card);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:32px 24px;text-align:center}
+#page textarea{box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:inherit;font-size:16px;background:var(--card);color:inherit;margin:6px 0}
+.qn{font-size:13px;opacity:.7}.qq{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}.qq p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.qa{border-left:3px solid var(--gold);padding-left:10px;margin-top:8px}.qb{display:flex;gap:8px}.qb button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:none;color:inherit}
 </style></head><body>
 <header><button id="home">☰ Бобҳо</button><b id="title">Olmoniomuz</b><button id="tb">Тест</button><button id="adm" hidden>Админ</button></header>
 <div id="bar"><i></i></div><div id="msg"></div>
@@ -176,7 +179,7 @@ function say(t){
 // one place that switches screens
 function screen(v,title,html,pos){
  run++;view=v;$('title').textContent=title;$('page').innerHTML=html;$('page').className='';
- $('page').classList.toggle('sheet',!['home','admin','top'].includes(v));
+ $('page').classList.toggle('sheet',!['home','admin','top','qa'].includes(v));
  $('nav').style.display=v==='read'?'flex':'none';$('tb').hidden=v!=='read'||!!D[c].lock;$('home').hidden=v==='home';
  $('adm').hidden=!isAdmin;$('bar').firstChild.style.width=(pos||0)+'%';scrollTo(0,0);
 }
@@ -196,6 +199,7 @@ function home(){
   const sm=s>=PASS?`Супорида шуд · ${s}/30`:s?`Натиҷа ${s}/30 · боз кӯшиш кунед`:shut?'Баста':i===0&&!opened?'Ройгон · 50 калима':'50 калима · 30 савол';
   h+=`<button class="ch ${shut?'shut':''}" data-ch="${i}"><span class="n ${s>=PASS?'done':''}">${s>=PASS?'✓':k.n}</span><span class="t">${E(k.t)}<small>${sm}</small><em><i style="width:${s/30*100}%"></i></em></span><span class="go">${shut?'🔒':'›'}</span></button>`});
  h+=`<button class="ch dcard" data-dlist="${tab}"><span class="n">💬</span><span class="t">10 муколама · ${tab}<small>Бо луғатҳои сатҳи ${tab}</small></span><span class="go">${dlg?'›':'🔒'}</span></button>`;
+ h+='<button class="ch" data-qa="1"><span class="n">❓</span><span class="t">Савол ва ҷавоб<small>Саволатонро нависед, муаллим ҷавоб медиҳад</small></span><span class="go">›</span></button>';
  screen('home','Deutsch Mindmap',h);
 }
 async function leaders(){
@@ -318,9 +322,33 @@ async function unlock(key){
  if(view==='lock')open_(c);else if(view==='home')home();else $('adm').hidden=!isAdmin;
 }
 const NOTE={wait:'⏳ Дархости шумо дар санҷиш аст.',out:'Шумо 5 рӯз дарсро такрор накардед ва хориҷ шудед. Ба Olmoniomuz муроҷиат кунед ё чекро аз нав фиристед.',no:'Дастрасӣ бекор карда шудааст.',new:''};
+let chan='';
+function openChan(){const u='https://t.me/'+chan.slice(1),w=window.Telegram&&Telegram.WebApp;if(w&&w.openTelegramLink)w.openTelegramLink(u);else window.open(u)}
+function gate(){
+ if($('gate')){$('gmsg').textContent='Шумо ҳанӯз обуна нашудаед.';return}
+ const g=document.createElement('div');g.id='gate';
+ g.innerHTML='<h2>📢 Аввал ба канал обуна шавед</h2><p>Платформа танҳо барои обуначиёни канали мо кушода мешавад.</p><button class="wide" id="gsub">Обуна шудан</button><button class="wide" id="gchk">✅ Обуна шудам</button><p id="gmsg"></p>';
+ document.body.appendChild(g);
+ $('gsub').onclick=openChan;$('gchk').onclick=()=>access(true);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('gate'))access()});
+let qbusy=false;
+function qaPage(){screen('qa','Савол ва ҷавоб','<textarea id="qtext" maxlength="500" rows="3" placeholder="Саволатонро нависед…"></textarea><button class="wide" data-qsend="1">Фиристодан</button><p class="qn">Саволу номи шуморо дигар хонандагон низ мебинанд.</p><p id="qmsg"></p><div id="qlist"><p>Бор шуда истодааст…</p></div>');qaDo('qa')}
+async function qaDo(a,id,text){
+ if(qbusy||(a!=='qa'&&a!=='qdel'&&!String(text).trim()))return;qbusy=true;const my=run,x=await api({a,id,text});qbusy=false;
+ if(my!==run)return;
+ if(x&&x.status==='sub'){chan=x.channel;return gate()}
+ if(!x||!x.qa){$('qmsg').textContent=!INIT?'Платформаро аз дохили боти Telegram кушоед.':'Пайвастшавӣ нашуд. Дертар санҷед.';if(a==='qa')$('qlist').innerHTML='';return}
+ if(x.error){$('qmsg').textContent='Саволҳои зиёд фиристодед. Баъдтар кӯшиш кунед.';return}
+ $('qmsg').textContent='';if(a==='ask')$('qtext').value='';if(x.channel)chan=x.channel;
+ $('qlist').innerHTML=(chan?'<button class="wide" data-chan="1">📢 Канали мо</button>':'')+(x.qa.map(m=>`<div class="qq"><b>${E(m.me?'Шумо':m.n)}</b><p>${E(m.t)}</p>${m.a?`<div class="qa"><b>Муаллим</b><p>${E(m.a)}</p></div>`:'<small>Ҳанӯз ҷавоб нест</small>'}${x.admin?`<textarea id="a${+m.id}" rows="2" maxlength="500" placeholder="Ҷавоби шумо…"></textarea><div class="qb"><button data-qans="${+m.id}">Ҷавоб додан</button><button data-qdel="${+m.id}">Нест кардан</button></div>`:''}</div>`).join('')||'<p>Ҳанӯз савол нест. Аввалин шуда пурсед!</p>');
+}
 async function access(manual){
  const x=await api({a:'status'});
  if(x&&x.status==='no'&&!x.admin){document.body.innerHTML='<div style="padding:80px 24px;text-align:center"><h2>⛔ Дастрасӣ баста аст</h2><p>Ба шумо истифодаи платформа иҷозат дода нашудааст.</p></div>';return}
+ if(x&&x.channel)chan=x.channel;
+ if(x&&x.status==='sub')return gate();
+ if($('gate')){if(!x||!x.status){$('gmsg').textContent='Пайвастшавӣ нашуд. Дертар санҷед.';return}$('gate').remove()}
  if(x&&x.admin){isAdmin=true;$('adm').hidden=false}
  if(x&&x.res){Object.assign(srv,x.res);if(view==='home')home()}
  if(x&&x.key)return unlock(x.key);
@@ -367,9 +395,14 @@ function list(){
 $('home').onclick=home;$('adm').onclick=()=>panel();$('tb').onclick=quiz;
 $('pr').onclick=()=>turn(p-1);$('nx').onclick=()=>turn(p+1);
 $('page').addEventListener('click',e=>{
- const t=e.target.closest('[data-s],[data-ch],[data-ok],[data-no],[data-tab],[data-flt],[data-open],[data-go],[data-hide],[data-more],[data-dlg],[data-dlist]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-s],[data-ch],[data-ok],[data-no],[data-tab],[data-flt],[data-open],[data-go],[data-hide],[data-more],[data-dlg],[data-dlist],[data-chan],[data-qa],[data-qsend],[data-qans],[data-qdel]');if(!t)return;const d=t.dataset;
  if(d.hide){document.body.classList.toggle('notr');document.querySelectorAll('.wd.open').forEach(x=>x.classList.remove('open'));return}
  if(d.more){t.classList.toggle('open');return}
+ if(d.chan)return openChan();
+ if(d.qa)return qaPage();
+ if(d.qsend)return qaDo('ask',0,$('qtext').value);
+ if(d.qans)return qaDo('answer',d.qans,$('a'+d.qans).value);
+ if(d.qdel){if(confirm('Ин саволро нест кунам?'))qaDo('qdel',d.qdel);return}
  if(d.dlist)return dlist(d.dlist);
  if(d.dlg!==undefined)return dopen(+d.dlg);
  if(d.go)return leaders();
