@@ -198,11 +198,11 @@ function dailyStart(){
  due.sort((a,b)=>k[a][0]-k[b][0]);later.sort((a,b)=>k[a][1]-k[b][1]);
  queue=[...due,...fresh,...later].slice(0,perDay());total=queue.length;
  new Set(queue.map(id=>+id.split(':')[0])).forEach(i=>loadVoice(i));
- card(false);
+ card();
 }
-function card(open){
+function card(){
  const [i,j]=queue[0].split(':').map(Number),w=D[i].w[j],done=total-new Set(queue).size;
- screen('daily','Калимаҳои имрӯз',`<p class="cnt">${done} / ${total} · боби ${i+1}</p><div class="fc"><div class="fw">${E(w[1])}</div><div class="fp">${E(w[2]||'')}</div>${btn(w[1])}${open?`<div class="ft">${E(w[3])}</div><div class="fx">${E(w[6]||'')}</div>`:''}</div>`+(open?'<div class="fb"><button data-day="no">❌ Намедонам</button><button data-day="yes">✅ Медонам</button></div>':'<button class="wide" data-day="show">Тарҷумаро нишон деҳ</button>'),done/total*100);
+ screen('daily','Калимаҳои имрӯз',`<p class="cnt">${done} / ${total} · боби ${i+1}</p><div class="fc"><div class="fw">${E(w[1])}</div><div class="fp">${E(w[2]||'')}</div>${btn(w[1])}<div class="ft">${E(w[3])}</div><div class="fx">${E(w[6]||'')}</div></div><div class="fb"><button data-day="no">🔁 Боз такрор</button><button data-day="yes">✅ Ёд гирифтам</button></div>`,done/total*100);
 }
 function answer(ok){
  const x=srs(),t=dayNo(),id=queue.shift(),box=ok?Math.min((x.k[id]?x.k[id][0]:0)+1,5):0;
@@ -210,7 +210,7 @@ function answer(ok){
  if(!ok)queue.push(id);
  if(!queue.length&&x.d!==t){x.s=x.d===t-1?x.s+1:1;x.d=t}
  store('srs',JSON.stringify(x));
- if(queue.length)return card(false);
+ if(queue.length)return card();
  if(INIT)api({a:'ping'});
  screen('daily','Калимаҳои имрӯз',`<div class="fc"><div class="fw">🎉</div><div class="ft">Офарин! ${total} калима такрор шуд.</div><div class="fx">🔥 ${x.s} рӯз пайиҳам. Фардо боз биёед.</div></div><button class="wide" data-day="start">Боз ${perDay()} калима</button><button class="wide lead" data-day="home">Ба саҳифаи асосӣ</button>`,100);
 }
@@ -431,7 +431,7 @@ $('page').addEventListener('click',e=>{
  if(d.hide){document.body.classList.toggle('notr');document.querySelectorAll('.wd.open').forEach(x=>x.classList.remove('open'));return}
  if(d.more){t.classList.toggle('open');return}
  if(d.n){store('dayn',d.n);return home()}
- if(d.day)return d.day==='start'?dailyStart():d.day==='show'?card(true):d.day==='home'?home():answer(d.day==='yes');
+ if(d.day)return d.day==='start'?dailyStart():d.day==='home'?home():answer(d.day==='yes');
  if(d.chan)return openChan();
  if(d.qa)return qaPage();
  if(d.qsend)return qaDo('ask',0,$('qtext').value);
