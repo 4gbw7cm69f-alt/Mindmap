@@ -367,15 +367,15 @@ function gate(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('gate'))access()});
 let qbusy=false;
-function qaPage(){screen('qa','Савол ва ҷавоб','<textarea id="qtext" maxlength="500" rows="3" placeholder="Саволатонро нависед…"></textarea><button class="wide" data-qsend="1">Фиристодан</button><p class="qn">Саволу номи шуморо дигар хонандагон низ мебинанд.</p><p id="qmsg"></p><div id="qlist"><p>Бор шуда истодааст…</p></div>');qaDo('qa')}
+function qaPage(){screen('qa','Савол ва ҷавоб','<div id="qform" hidden><textarea id="qtext" maxlength="500" rows="3" placeholder="Саволатонро нависед…"></textarea><button class="wide" data-qsend="1">Фиристодан</button><p class="qn">🔒 Савол ва ҷавобро танҳо шумо ва муаллим мебинед.</p></div><p id="qmsg"></p><div id="qlist"><p>Бор шуда истодааст…</p></div>');qaDo('qa')}
 async function qaDo(a,id,text){
  if(qbusy||(a!=='qa'&&a!=='qdel'&&!String(text).trim()))return;qbusy=true;const my=run,x=await api({a,id,text});qbusy=false;
  if(my!==run)return;
  if(x&&x.status==='sub'){chan=x.channel;return gate()}
  if(!x||!x.qa){$('qmsg').textContent=!INIT?'Платформаро аз дохили боти Telegram кушоед.':'Пайвастшавӣ нашуд. Дертар санҷед.';if(a==='qa')$('qlist').innerHTML='';return}
  if(x.error){$('qmsg').textContent='Саволҳои зиёд фиристодед. Баъдтар кӯшиш кунед.';return}
- hasMsg=x.qa.some(m=>m.p&&m.me&&!m.a)&&!x.admin;$('qmsg').textContent='';if(a==='ask')$('qtext').value='';if(x.channel)chan=x.channel;
- $('qlist').innerHTML=(chan?'<button class="wide" data-chan="1">📢 Канали мо</button>':'')+((x.admin?why(x.qa):'')+x.qa.map(m=>m.p?priv(m,x.admin):`<div class="qq"><b>${E(m.me?'Шумо':m.n)}</b><p>${E(m.t)}</p>${m.a?`<div class="qa"><b>Муаллим</b><p>${E(m.a)}</p></div>`:'<small>Ҳанӯз ҷавоб нест</small>'}${x.admin?`<textarea id="a${+m.id}" rows="2" maxlength="500" placeholder="Ҷавоби шумо…"></textarea><div class="qb"><button data-qans="${+m.id}">Ҷавоб додан</button><button data-qdel="${+m.id}">Нест кардан</button></div>`:''}</div>`).join('')||'<p>Ҳанӯз савол нест. Аввалин шуда пурсед!</p>');
+ hasMsg=x.qa.some(m=>m.p&&m.me&&!m.a)&&!x.admin;$('qform').hidden=!x.active||x.admin;$('qmsg').textContent=x.active?'':'🔒 Савол додан танҳо барои хонандагони фаъол аст. Пас аз пардохт ва иҷозат кушода мешавад.';if(a==='ask')$('qtext').value='';if(x.channel)chan=x.channel;
+ $('qlist').innerHTML=(chan?'<button class="wide" data-chan="1">📢 Канали мо</button>':'')+((x.admin?why(x.qa):'')+x.qa.map(m=>m.p?priv(m,x.admin):`<div class="qq"><b>${E(m.me?'Шумо':m.n)}</b><p>${E(m.t)}</p>${m.a?`<div class="qa"><b>Муаллим</b><p>${E(m.a)}</p></div>`:'<small>Ҳанӯз ҷавоб нест</small>'}${x.admin?`<textarea id="a${+m.id}" rows="2" maxlength="500" placeholder="Ҷавоби шумо…"></textarea><div class="qb"><button data-qans="${+m.id}">Ҷавоб додан</button><button data-qdel="${+m.id}">Нест кардан</button></div>`:''}</div>`).join('')||(x.active?'<p>Ҳанӯз савол нест.</p>':''));
 }
 function why(qa){const a=qa.filter(m=>m.p&&m.a);if(!a.length)return '';const n={};a.forEach(m=>{const k=WHY.includes(m.a)?m.a:'Ҷавоби дигар';n[k]=(n[k]||0)+1});return `<div class="qq"><b>Сабабҳо</b>${Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<p>${E(k)}: <b>${v}</b></p>`).join('')}</div>`}
 function priv(m,adm){
@@ -448,12 +448,12 @@ function list(){
   return `<div class="u"><div class="top" data-open="${+u.id}"><span class="av">${E((u.name||'?').trim()[0]||'?')}</span><div><b>${E(u.name)}</b><small>${u.un?'@'+E(u.un)+' · ':''}${when(u.ago)}</small></div><span class="badge ${u.status}">${ST[u.status]||''}</span></div>
   <div class="tags"><span class="${one>=PASS?'yes':''}">Боби 1: ${one!=null?one+'/30':(u.meta&&u.meta.read&&u.meta.read[1])?'хонд, тест надод':'оғоз накард'}</span><span class="${rc(u)!=null?'yes':''}">🧾 ${rc(u)!=null?'Чек: '+when(today-rc(u)):'Чек нафиристод'}</span><span>Супорид: ${passed}/30 боб</span></div>
   <div class="qb"><button data-msg="${+u.id}">✉️ Паём</button>${/^\w+$/.test(u.un)?`<button data-tg="${u.un}">💬 Telegram</button>`:''}</div>
-  ${openId==u.id?detail(u)+`<div class="act"><button data-ok="${+u.id}">✓ Иҷозат</button><button class="red" data-no="${+u.id}">Хориҷ кардан</button></div>`:`<div class="more" data-open="${+u.id}">Натиҷаҳо ва амалҳо ▾</div>`}</div>`}).join('')||'<p style="text-align:center"><small>Ҳеҷ кас нест.</small></p>';
+  ${openId==u.id?detail(u)+`<div class="act">${u.status==='ok'?`<button data-reset="${+u.id}">🔒 Бастани дастрасӣ</button>`:u.status==='no'?`<button data-reset="${+u.id}">↩️ Баргардонидан</button>`:''}${u.status!=='ok'?`<button data-ok="${+u.id}">✓ Иҷозат</button>`:''}${u.status!=='no'?`<button class="red" data-no="${+u.id}">Хориҷ кардан</button>`:''}</div>`:`<div class="more" data-open="${+u.id}">Натиҷаҳо ва амалҳо ▾</div>`}</div>`}).join('')||'<p style="text-align:center"><small>Ҳеҷ кас нест.</small></p>';
 }
 $('home').onclick=home;$('adm').onclick=()=>panel();$('tb').onclick=quiz;
 $('pr').onclick=()=>turn(p-1);$('nx').onclick=()=>turn(p+1);
 $('page').addEventListener('click',e=>{
- const t=e.target.closest('[data-s],[data-ch],[data-ok],[data-no],[data-tab],[data-flt],[data-open],[data-go],[data-hide],[data-more],[data-dlg],[data-dlist],[data-chan],[data-qa],[data-qsend],[data-qans],[data-qdel],[data-day],[data-n],[data-msg],[data-send],[data-tg],[data-rep]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-s],[data-ch],[data-ok],[data-no],[data-tab],[data-flt],[data-open],[data-go],[data-hide],[data-more],[data-dlg],[data-dlist],[data-chan],[data-qa],[data-qsend],[data-qans],[data-qdel],[data-day],[data-n],[data-msg],[data-send],[data-tg],[data-rep],[data-reset]');if(!t)return;const d=t.dataset;
  if(d.hide){document.body.classList.toggle('notr');document.querySelectorAll('.wd.open').forEach(x=>x.classList.remove('open'));return}
  if(d.more){t.classList.toggle('open');return}
  if(d.n){store('dayn',d.n);return home()}
@@ -473,7 +473,7 @@ $('page').addEventListener('click',e=>{
  if(d.tab){tab=d.tab;return home()}
  if(d.flt){flt=d.flt;list();if(t.closest('.st'))$('list').scrollIntoView({behavior:'smooth'});return}
  if(d.open){openId=openId==d.open?null:d.open;return list()}
- if(d.s!==undefined)say(d.s);else if(d.ch!==undefined)open_(+d.ch);else if(d.ok)panel('approve',d.ok);else if(confirm('Ин нафарро аз барнома хориҷ кунам?'))panel('block',d.no);
+ if(d.s!==undefined)say(d.s);else if(d.ch!==undefined)open_(+d.ch);else if(d.ok){const u=users.find(u=>String(u.id)===d.ok);if(rc(u)!=null||confirm('Ин нафар чек нафиристодааст. Ба ҳар ҳол дастрасии пурра медиҳед?'))panel('approve',d.ok)}else if(d.reset)panel('reset',d.reset);else if(confirm('Ин нафарро аз барнома хориҷ кунам?'))panel('block',d.no);
 });
 let x0,y0;
 $('page').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
