@@ -191,6 +191,7 @@ function home(){
  <div class="kpi"><div><b>${passed}</b>боб супорида</div><div><b>${passed*50}</b>калима</div><div><b>${30-passed}</b>боқӣ монд</div></div>
  <button class="wide" data-ch="${last}">${store('last_ch')?'Давом додан':'Оғоз кардан'} · боби ${last+1} →</button></div>
  <button class="wide lead" data-go="top">🏆 Ҷадвали пешсафон</button>
+ <button class="wide lead" data-qa="1">💬 Савол ва ҷавоб</button>
  <div class="warn">⚠️ Агар 5 рӯз пайиҳам дарсро такрор накунед, барнома шуморо хориҷ мекунад.</div>
  <div class="seg">${['A1','A2','B1'].map(l=>`<button data-tab="${l}" class="${l===tab?'on':''}">${l}</button>`).join('')}</div>`;
  D.forEach((k,i)=>{
@@ -199,8 +200,7 @@ function home(){
   const sm=s>=PASS?`Супорида шуд · ${s}/30`:s?`Натиҷа ${s}/30 · боз кӯшиш кунед`:shut?'Баста':i===0&&!opened?'Ройгон · 50 калима':'50 калима · 30 савол';
   h+=`<button class="ch ${shut?'shut':''}" data-ch="${i}"><span class="n ${s>=PASS?'done':''}">${s>=PASS?'✓':k.n}</span><span class="t">${E(k.t)}<small>${sm}</small><em><i style="width:${s/30*100}%"></i></em></span><span class="go">${shut?'🔒':'›'}</span></button>`});
  h+=`<button class="ch dcard" data-dlist="${tab}"><span class="n">💬</span><span class="t">10 муколама · ${tab}<small>Бо луғатҳои сатҳи ${tab}</small></span><span class="go">${dlg?'›':'🔒'}</span></button>`;
- h+='<button class="ch" data-qa="1"><span class="n">❓</span><span class="t">Савол ва ҷавоб<small>Саволатонро нависед, муаллим ҷавоб медиҳад</small></span><span class="go">›</span></button>';
- screen('home','Deutsch Mindmap',h);
+  screen('home','Deutsch Mindmap',h);
 }
 async function leaders(){
  screen('top','Ҷадвали пешсафон','<p>Бор шуда истодааст…</p>');const my=run;
