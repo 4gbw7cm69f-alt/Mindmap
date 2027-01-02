@@ -101,6 +101,10 @@ body:has(.rd) #nav button{background:#3b2a1e;color:#f4ead3;box-shadow:none}body:
 #gate{position:fixed;inset:0;z-index:99;background:var(--card);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:32px 24px;text-align:center}
 #page textarea{box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:inherit;font-size:16px;background:var(--card);color:inherit;margin:6px 0}
 .qn{font-size:13px;opacity:.7}.qq{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}.qq p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.qa{border-left:3px solid var(--gold);padding-left:10px;margin-top:8px}.qb{display:flex;gap:8px}.qb button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:none;color:inherit}
+.hero .strk{margin:12px 0 10px;font-weight:700;opacity:1}.hero .wide.big{font-size:19px;padding:17px}.hero .wide.sub{background:transparent;color:#fff;border:1px solid #ffffff55;font-size:14px;margin-top:8px;padding:10px}
+.cnt{text-align:center;opacity:.7}.fc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:34px 18px;text-align:center;min-height:240px}.fw{font-size:30px;font-weight:700;overflow-wrap:anywhere}.fp{opacity:.7;margin:6px 0 14px}.ft{font-size:22px;margin-top:18px}.fx{opacity:.7;margin-top:10px}
+.fb{display:flex;gap:10px;margin-top:14px}.fb button{flex:1;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:700}
+.nw{display:flex;gap:6px;margin-top:8px}.hero .nw button{flex:1;padding:8px;border-radius:10px;background:transparent;color:#fff;border:1px solid #ffffff55;font:inherit;font-size:14px}.hero .nw button.on{background:#fff;color:#10233f;font-weight:700}
 </style></head><body>
 <header><button id="home">☰ Бобҳо</button><b id="title">Olmoniomuz</b><button id="tb">Тест</button><button id="adm" hidden>Админ</button></header>
 <div id="bar"><i></i></div><div id="msg"></div>
@@ -179,20 +183,48 @@ function say(t){
 // one place that switches screens
 function screen(v,title,html,pos){
  run++;view=v;$('title').textContent=title;$('page').innerHTML=html;$('page').className='';
- $('page').classList.toggle('sheet',!['home','admin','top','qa'].includes(v));
+ $('page').classList.toggle('sheet',!['home','admin','top','qa','daily'].includes(v));
  $('nav').style.display=v==='read'?'flex':'none';$('tb').hidden=v!=='read'||!!D[c].lock;$('home').hidden=v==='home';
  $('adm').hidden=!isAdmin;$('bar').firstChild.style.width=(pos||0)+'%';scrollTo(0,0);
 }
-let tab=null;
+let tab=null,queue=[],total=0;
+const perDay=()=>+store('dayn')||20;
+const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+function srs(){try{const x=JSON.parse(store('srs'));if(x&&x.k)return x}catch(e){}return{k:{},s:0,d:0}}
+const streak=()=>{const x=srs();return x.d>=dayNo()-1?x.s:0};
+function dailyStart(){
+ const k=srs().k,t=dayNo(),due=[],fresh=[],later=[];
+ D.forEach((ch,i)=>{if(ch.lock||!ch.w||need(i)>=0)return;ch.w.forEach((w,j)=>{const id=i+':'+j,e=k[id];if(!e)fresh.push(id);else if(e[1]<=t)due.push(id);else later.push(id)})});
+ due.sort((a,b)=>k[a][0]-k[b][0]);later.sort((a,b)=>k[a][1]-k[b][1]);
+ queue=[...due,...fresh,...later].slice(0,perDay());total=queue.length;
+ new Set(queue.map(id=>+id.split(':')[0])).forEach(i=>loadVoice(i));
+ card(false);
+}
+function card(open){
+ const [i,j]=queue[0].split(':').map(Number),w=D[i].w[j],done=total-new Set(queue).size;
+ screen('daily','Калимаҳои имрӯз',`<p class="cnt">${done} / ${total} · боби ${i+1}</p><div class="fc"><div class="fw">${E(w[1])}</div><div class="fp">${E(w[2]||'')}</div>${btn(w[1])}${open?`<div class="ft">${E(w[3])}</div><div class="fx">${E(w[6]||'')}</div>`:''}</div>`+(open?'<div class="fb"><button data-day="no">❌ Намедонам</button><button data-day="yes">✅ Медонам</button></div>':'<button class="wide" data-day="show">Тарҷумаро нишон деҳ</button>'),done/total*100);
+}
+function answer(ok){
+ const x=srs(),t=dayNo(),id=queue.shift(),box=ok?Math.min((x.k[id]?x.k[id][0]:0)+1,5):0;
+ x.k[id]=[box,ok?t+[1,3,7,14,30][box-1]:t];
+ if(!ok)queue.push(id);
+ if(!queue.length&&x.d!==t){x.s=x.d===t-1?x.s+1:1;x.d=t}
+ store('srs',JSON.stringify(x));
+ if(queue.length)return card(false);
+ if(INIT)api({a:'ping'});
+ screen('daily','Калимаҳои имрӯз',`<div class="fc"><div class="fw">🎉</div><div class="ft">Офарин! ${total} калима такрор шуд.</div><div class="fx">🔥 ${x.s} рӯз пайиҳам. Фардо боз биёед.</div></div><button class="wide" data-day="start">Боз ${perDay()} калима</button><button class="wide lead" data-day="home">Ба саҳифаи асосӣ</button>`,100);
+}
 function home(){
  const last=+store('last_ch')||0;if(tab===null)tab=lv(last);
  const passed=D.filter((k,i)=>best(i)>=PASS).length,pc=Math.round(passed/30*100);
  let h=`<div class="hero"><div class="row"><div><small>OLMONIOMUZ</small><h1>Deutsch Mindmap</h1><p>1500 калима · A1–B1</p></div><div class="ring" style="--p:${pc}"><span>${pc}%</span></div></div>
  <div class="kpi"><div><b>${passed}</b>боб супорида</div><div><b>${passed*50}</b>калима</div><div><b>${30-passed}</b>боқӣ монд</div></div>
- <button class="wide" data-ch="${last}">${store('last_ch')?'Давом додан':'Оғоз кардан'} · боби ${last+1} →</button></div>
+ <p class="strk">${streak()?`🔥 ${streak()} рӯз пайиҳам`:'🔥 Силсилаи рӯзҳоро имрӯз оғоз кунед'}</p>
+ <button class="wide big" data-day="start">${srs().d===dayNo()?`✅ Имрӯз иҷро шуд · боз ${perDay()} калима`:`▶ Дарси имрӯз · ${perDay()} калима`}</button>
+ <div class="nw">${[10,20,30,50].map(n=>`<button data-n="${n}" class="${n===perDay()?'on':''}">${n}</button>`).join('')}</div>
+ <button class="wide sub" data-ch="${last}">${store('last_ch')?'Давом додан':'Оғоз кардан'} · боби ${last+1} →</button></div>
  <button class="wide lead" data-go="top">🏆 Ҷадвали пешсафон</button>
  <button class="wide lead" data-qa="1">💬 Савол ва ҷавоб</button>
- <div class="warn">⚠️ Агар 5 рӯз пайиҳам дарсро такрор накунед, барнома шуморо хориҷ мекунад.</div>
  <div class="seg">${['A1','A2','B1'].map(l=>`<button data-tab="${l}" class="${l===tab?'on':''}">${l}</button>`).join('')}</div>`;
  D.forEach((k,i)=>{
   if(lv(i)!==tab)return;
@@ -321,7 +353,7 @@ async function unlock(key){
  }
  if(view==='lock')open_(c);else if(view==='home')home();else $('adm').hidden=!isAdmin;
 }
-const NOTE={wait:'⏳ Дархости шумо дар санҷиш аст.',out:'Шумо 5 рӯз дарсро такрор накардед ва хориҷ шудед. Ба Olmoniomuz муроҷиат кунед ё чекро аз нав фиристед.',no:'Дастрасӣ бекор карда шудааст.',new:''};
+const NOTE={wait:'⏳ Дархости шумо дар санҷиш аст.',out:'Платформаро аз нав кушоед.',no:'Дастрасӣ бекор карда шудааст.',new:''};
 let chan='';
 function openChan(){const u='https://t.me/'+chan.slice(1),w=window.Telegram&&Telegram.WebApp;if(w&&w.openTelegramLink)w.openTelegramLink(u);else window.open(u)}
 function gate(){
@@ -395,9 +427,11 @@ function list(){
 $('home').onclick=home;$('adm').onclick=()=>panel();$('tb').onclick=quiz;
 $('pr').onclick=()=>turn(p-1);$('nx').onclick=()=>turn(p+1);
 $('page').addEventListener('click',e=>{
- const t=e.target.closest('[data-s],[data-ch],[data-ok],[data-no],[data-tab],[data-flt],[data-open],[data-go],[data-hide],[data-more],[data-dlg],[data-dlist],[data-chan],[data-qa],[data-qsend],[data-qans],[data-qdel]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-s],[data-ch],[data-ok],[data-no],[data-tab],[data-flt],[data-open],[data-go],[data-hide],[data-more],[data-dlg],[data-dlist],[data-chan],[data-qa],[data-qsend],[data-qans],[data-qdel],[data-day],[data-n]');if(!t)return;const d=t.dataset;
  if(d.hide){document.body.classList.toggle('notr');document.querySelectorAll('.wd.open').forEach(x=>x.classList.remove('open'));return}
  if(d.more){t.classList.toggle('open');return}
+ if(d.n){store('dayn',d.n);return home()}
+ if(d.day)return d.day==='start'?dailyStart():d.day==='show'?card(true):d.day==='home'?home():answer(d.day==='yes');
  if(d.chan)return openChan();
  if(d.qa)return qaPage();
  if(d.qsend)return qaDo('ask',0,$('qtext').value);
